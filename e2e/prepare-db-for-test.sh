@@ -13,28 +13,29 @@ if ! command -v sqlite3 &>/dev/null || ! command -v jq &>/dev/null || ! command 
 fi
 DB_FILE="/app/backend/data/webui.db"
 
-if [ ! -f "$DB_FILE" ]; then
-  echo "Database file not found at $DB_FILE"
-  exit 1
-fi
-
 WEBUI_PORT="${PORT:-8085}"
 WEBUI_URL="http://localhost:${WEBUI_PORT}"
 
-# Wait for backend to be ready before fetching version or writing to DB
+# Wait for backend to be ready (it creates the database on startup) before
+# fetching version or writing to DB
 echo "Waiting for backend to be ready..."
-for i in $(seq 1 30); do
+for i in $(seq 1 60); do
   if curl -s "$WEBUI_URL/api/version" >/dev/null 2>&1; then
     echo "Backend is ready"
     break
   fi
-  if [ "$i" -eq 30 ]; then
+  if [ "$i" -eq 60 ]; then
     echo "Backend did not become ready in time"
     exit 1
   fi
-  echo "Waiting... ($i/30)"
+  echo "Waiting... ($i/60)"
   sleep 2
 done
+
+if [ ! -f "$DB_FILE" ]; then
+  echo "Database file not found at $DB_FILE"
+  exit 1
+fi
 
 VERSION=$(curl -s "$WEBUI_URL/api/version" | jq -r '.version // "unknown"')
 
