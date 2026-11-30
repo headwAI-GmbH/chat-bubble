@@ -5,7 +5,7 @@ import { createAPIClient } from './client.js';
  * Handles title generation for chat conversations
  */
 export class TitlesAPI {
-  constructor(baseUrl, apiKey = null) {
+  constructor(baseUrl, apiKey) {
     this.client = createAPIClient(baseUrl, apiKey);
   }
 
@@ -40,13 +40,4 @@ export class TitlesAPI {
 
     return null;
   }
-}
-
-/**
- * Create a new Titles API instance
- * @param {string} baseUrl - Base URL for the API
- * @returns {TitlesAPI} Titles API instance
- */
-export function createTitlesAPI(baseUrl) {
-  return new TitlesAPI(baseUrl);
 }

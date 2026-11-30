@@ -35,5 +35,5 @@ RUN chmod +x /entrypoint.sh
 # Expose port 5174
 EXPOSE 5174
 
-# Generate test.html at startup (with optional api-key) then serve
+# Generate test.html at startup (with the api-key) then serve
 CMD ["/entrypoint.sh"]

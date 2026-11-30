@@ -5,7 +5,7 @@ import { createAPIClient } from './client.js';
  * Handles all tags-related API operations
  */
 export class TagsAPI {
-  constructor(baseUrl, apiKey = null) {
+  constructor(baseUrl, apiKey) {
     this.client = createAPIClient(baseUrl, apiKey);
   }
 
@@ -35,13 +35,4 @@ export class TagsAPI {
       return null;
     }
   }
-}
-
-/**
- * Create a new Tags API instance
- * @param {string} baseUrl - Base URL for the API
- * @returns {TagsAPI} Tags API instance
- */
-export function createTagsAPI(baseUrl) {
-  return new TagsAPI(baseUrl);
 }
