@@ -1,6 +1,6 @@
-# HeadwAI Chat Bubble
+# HeadwAI Chat Bubble for Open WebUI
 
-The chat bubble is based on a Svelte integration for the [deep-chat](https://www.npmjs.com/package/deep-chat) component, providing an easy-to-use AI chat interface for your web applications.
+The chat bubble connects a website to an [Open WebUI](https://openwebui.com) instance, the only supported backend. It is based on a Svelte integration for the [deep-chat](https://www.npmjs.com/package/deep-chat) component, providing an easy-to-use AI chat interface for your web applications.
 
 ## Development
 
@@ -8,6 +8,7 @@ The chat bubble is based on a Svelte integration for the [deep-chat](https://www
 
 - Node.js (version 16 or higher)
 - npm or yarn
+- An Open WebUI instance with API keys enabled, and the API key of a user that can access the model
 
 ### Setup
 
@@ -93,6 +94,7 @@ VITE_CHAT_BUBBLE_CHAT_TITLE=Customer Support
   data-chat-bubble
   data-chat-bubble-api-url="https://company.open-webui.org"
   data-chat-bubble-api-key="your-api-key-here"
+  data-chat-bubble-assistant-id="customer-support-assistant-id"
   data-chat-bubble-user-message-background-color="#ff9500"
   data-chat-bubble-ai-message-background-color="#00c851"
   data-chat-bubble-user-message-text-color="#ffffff"
@@ -166,7 +168,7 @@ Once published to NPM, your package is automatically available on jsDelivr:
 
 ### APIs Called
 
-The HeadwAI Chat Bubble makes requests to the following API endpoints:
+The HeadwAI Chat Bubble makes requests to the following Open WebUI API endpoints. `{apiUrl}` is the URL of the Open WebUI instance:
 
 #### 1. Chat Creation API
 
@@ -624,6 +626,11 @@ Authorization: Bearer your-api-key-here
 - **Endpoint**: `{apiUrl}/api/v1/evaluations/feedback`
 - **Method**: POST
 - **Purpose**: Submit user feedback (thumbs up/down) for AI responses
+- **Header**:
+  The API key of the Open WebUI user is sent as bearer token.
+
+Authorization: Bearer your-api-key-here
+
 - **Request Body**:
 
 ```javascript
@@ -848,7 +855,8 @@ Authorization: Bearer your-api-key-here
 
 ### Common Issues
 
-**CORS Errors**: Ensure your API endpoint allows requests from your domain
+**CORS Errors**: Ensure your Open WebUI instance allows requests from your domain (`CORS_ALLOW_ORIGIN`)  
+**401 Unauthorized**: Check that `apiKey` is set to a valid Open WebUI API key and that API keys are enabled in the Open WebUI admin settings  
 **Environment Variables Not Loading**: Ensure variables are prefixed with `VITE_CHAT_BUBBLE_`
 **CDN Version Delays**: Sometimes the `@latest` tag on jsDelivr CDN takes time to propagate to all edge servers and may not deliver the newest version immediately. If you need the latest features or fixes, specify the exact version number instead of using `@latest`:
 

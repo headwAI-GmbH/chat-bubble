@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-This repository contains the **HeadwAI Chat Bubble** - a customizable AI chat widget for embedding in websites. Built with **Svelte** and **Vite**, it wraps the `deep-chat` component to provide an easy-to-integrate chat interface that connects to Open WebUI endpoints. The widget is published to npm as `@headwai/chat-bubble` and distributed via jsDelivr CDN.
+This repository contains the **HeadwAI Chat Bubble** - a customizable AI chat widget for embedding in websites. Built with **Svelte** and **Vite**, it wraps the `deep-chat` component to provide an easy-to-integrate chat interface that connects to Open WebUI, the only supported backend (an Open WebUI API key is required). The widget is published to npm as `@headwai/chat-bubble` and distributed via jsDelivr CDN.
 
 **Type**: JavaScript/Svelte library (widget/embeddable component)  
 **Runtime**: Browser-based, Node.js 18+ for development  

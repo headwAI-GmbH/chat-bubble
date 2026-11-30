@@ -1,11 +1,13 @@
-# HeadwAI Chat Bubble
+# HeadwAI Chat Bubble for Open WebUI
+
+Add the HeadwAI Chat Bubble to your website and connect it to your [Open WebUI](https://openwebui.com) instance. Open WebUI is the only supported backend, and an Open WebUI API key is required.
 
 **🎮 Try it live:** Experience the HeadwAI Chat Bubble at [chat-bubble.headwai.org](https://chat-bubble.headwai.org/) - configure and test all features in a live environment.
 
 ## Features
 
 - 🚀 Easy integration into any Website
-- 💬 Connect to any [Open WebUI](https://openwebui.com) Model
+- 💬 Connect to any model in your [Open WebUI](https://openwebui.com) instance
 - 📋 Review conversations in your [Open WebUI](https://openwebui.com) instance
 - 👍 Give Feedback on messages
 - 📥 Download Conversations in HeadwAI Chat Bubble
@@ -150,7 +152,7 @@ For multiple instances use data attributes of the `<div>` tag for configuration 
 
 ## Compatibility
 
-Backend versions the HeadwAI Chat Bubble was tested against. HeadwAI ONE is no longer supported since chat bubble 10.0.0; its column lists the versions older chat bubble versions were tested against.
+Open WebUI versions the HeadwAI Chat Bubble was tested against. Since chat bubble 10.0.0, only Open WebUI is supported. The HeadwAI ONE column is kept for older chat bubble versions.
 
 <!-- compatibility:start -->
 | Chat Bubble | HeadwAI ONE | Open WebUI |
@@ -744,6 +746,7 @@ When using data attributes for multiple HeadwAI Chat Bubbles, convert camelCase 
 
 - `apiUrl` → `data-chat-bubble-api-url`
 - `apiKey` → `data-chat-bubble-api-key`
+- `assistantId` → `data-chat-bubble-assistant-id`
 - `chatTitle` → `data-chat-bubble-chat-title`
 - `userMessageBackgroundColor` → `data-chat-bubble-user-message-background-color`
 - `initialMessage` → `data-chat-bubble-initial-message`
@@ -763,7 +766,8 @@ When using data attributes for multiple HeadwAI Chat Bubbles, convert camelCase 
 
 ### Common Issues
 
-**CORS Errors**: Ensure your API endpoint allows requests from your domain  
+**CORS Errors**: Ensure your Open WebUI instance allows requests from your domain (`CORS_ALLOW_ORIGIN`)  
+**401 Unauthorized**: Check that `apiKey` is set to a valid Open WebUI API key and that API keys are enabled in the Open WebUI admin settings  
 **HTML Content Issues**: If custom HTML in disclaimer/info fields isn't rendering as expected, check the [HTML Content Sanitization](#html-content-sanitization) section for allowed tags and attributes
 **CDN Version Delays**: Sometimes the `@latest` tag on jsDelivr CDN takes time to propagate to all edge servers and may not deliver the newest version immediately. If you need the latest features or fixes, specify the exact version number instead of using `@latest`:
 
