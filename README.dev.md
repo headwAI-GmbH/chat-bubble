@@ -52,7 +52,7 @@ The HeadwAI Chat Bubble can be configured using environment variables or by chan
 
 Create a `.env` by copying `.env.example` file in your project root with the following variables:
 
-All configuration attributes listed in the [Configuration section of README.md](README.md#configuration) can be overwritten using VITE\_ environment variables. For example:
+All configuration attributes listed in the [docs/configuration.md](docs/configuration.md) can be overwritten using VITE\_ environment variables. For example:
 
 ```bash
 # Production .env file - Core API Configuration
@@ -150,6 +150,12 @@ Once published to NPM, your package is automatically available on jsDelivr:
 />
 <script src="https://cdn.jsdelivr.net/npm/@headwai/chat-bubble@1.0.0/dist-widget/chat-bubble.js"></script>
 ```
+
+## Compatibility Matrix
+
+The compatibility table in [README.md](README.md#compatibility) is generated from [`compatibility.json`](compatibility.json) on the `main` branch, which the [configurator](https://chat-bubble.headwai.org/) also reads. Adding a tested Open WebUI version doesn't require a new chat bubble release: edit `compatibility.json`, run `npm run compatibility:table` and merge to `main`.
+
+The [Compatibility Matrix workflow](.github/workflows/compatibility.yml) tests the chat bubble against the last three releases of Open WebUI. On pull requests it tests the source and reports the results in the run summary. After each release (or when started manually) it tests the published version and opens a pull request that adds the passing combinations.
 
 ## API Reference
 

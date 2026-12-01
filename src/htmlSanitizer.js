@@ -38,9 +38,6 @@ const MESSAGE_CONFIG = {
   ],
   ALLOWED_ATTR: ['href', 'title', 'target'],
   ALLOW_DATA_ATTR: false,
-  ADD_ATTR: {
-    a: { rel: 'noopener noreferrer' }, // Security: prevent window.opener access
-  },
 };
 
 /**
@@ -52,6 +49,13 @@ const TITLE_CONFIG = {
   ALLOWED_ATTR: [],
   ALLOW_DATA_ATTR: false,
 };
+
+// Security: prevent window.opener access
+DOMPurify.addHook('afterSanitizeAttributes', (node) => {
+  if (node.nodeName === 'A') {
+    node.setAttribute('rel', 'noopener noreferrer');
+  }
+});
 
 /**
  * Sanitizes HTML content for message display

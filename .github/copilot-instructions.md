@@ -148,7 +148,8 @@ All use `VITE_CHAT_BUBBLE_` prefix:
 ### Other Directories
 
 - **`icons/`** - SVG favicon (copied to build output)
-- **`docs/images/`** - Screenshots for README
+- **`docs/configuration.md`** - Reference of all configuration attributes
+- **`docs/images/`** - Screenshots for `docs/configuration.md`
 - **`.github/workflows/`** - CI/CD for npm publishing
 
 ## CI/CD & Publishing

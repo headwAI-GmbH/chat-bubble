@@ -66,6 +66,11 @@ function mergeDataAttributes(config, container) {
     chatBubbleInfoMessage: 'infoMessage',
     chatBubbleErrorMessage: 'errorMessage',
     chatBubbleMessageBubbleMaxWidth: 'messageBubbleMaxWidth',
+    chatBubbleEnableSpeechBubbleHint: 'enableSpeechBubbleHint',
+    chatBubbleSpeechBubbleHintMessage: 'speechBubbleHintMessage',
+    chatBubbleSpeechBubbleHintDuration: 'speechBubbleHintDuration',
+    chatBubbleSpeechBubbleHintBackgroundColor: 'speechBubbleHintBackgroundColor',
+    chatBubbleSpeechBubbleHintTextColor: 'speechBubbleHintTextColor',
   };
 
   Object.keys(container.dataset).forEach((key) => {

@@ -274,7 +274,7 @@
 
   const computedEnableSpeechBubbleHint =
     enableSpeechBubbleHint !== undefined
-      ? enableSpeechBubbleHint
+      ? enableSpeechBubbleHint && enableSpeechBubbleHint !== 'false' // data attributes are strings
       : import.meta.env.VITE_CHAT_BUBBLE_ENABLE_SPEECH_BUBBLE_HINT !== undefined
         ? import.meta.env.VITE_CHAT_BUBBLE_ENABLE_SPEECH_BUBBLE_HINT === 'true'
         : true;
