@@ -5,7 +5,7 @@ import { logger } from '../logger.js';
  * Provides common functionality like error handling, request configuration, and logging
  */
 export class HeadwAIAPIClient {
-  constructor(baseUrl, apiKey = null) {
+  constructor(baseUrl, apiKey) {
     this.baseUrl = baseUrl;
     this.apiKey = apiKey;
   }
@@ -25,12 +25,8 @@ export class HeadwAIAPIClient {
         'Content-Type': 'application/json',
         Accept: 'application/json',
         ...options.headers,
+        Authorization: `Bearer ${this.apiKey}`,
       };
-
-      // Add API key to Authorization header if available
-      if (this.apiKey) {
-        headers['Authorization'] = `Bearer ${this.apiKey}`;
-      }
 
       const requestConfig = {
         method: 'POST',
@@ -76,12 +72,8 @@ export class HeadwAIAPIClient {
       const headers = {
         Accept: 'application/json',
         ...options.headers,
+        Authorization: `Bearer ${this.apiKey}`,
       };
-
-      // Add API key to Authorization header if available
-      if (this.apiKey) {
-        headers['Authorization'] = `Bearer ${this.apiKey}`;
-      }
 
       const requestConfig = {
         method: 'GET',
@@ -117,9 +109,9 @@ export class HeadwAIAPIClient {
 /**
  * Create a new HeadwAI API client instance
  * @param {string} baseUrl - Base URL for the API
- * @param {string} apiKey - Optional API key for authentication
+ * @param {string} apiKey - Open WebUI API key
  * @returns {HeadwAIAPIClient} API client instance
  */
-export function createAPIClient(baseUrl, apiKey = null) {
+export function createAPIClient(baseUrl, apiKey) {
   return new HeadwAIAPIClient(baseUrl, apiKey);
 }

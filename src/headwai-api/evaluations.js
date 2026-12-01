@@ -5,7 +5,7 @@ import { createAPIClient } from './client.js';
  * Handles all evaluation and feedback-related API operations
  */
 export class EvaluationsAPI {
-  constructor(baseUrl, apiKey = null) {
+  constructor(baseUrl, apiKey) {
     this.client = createAPIClient(baseUrl, apiKey);
   }
 
@@ -38,7 +38,6 @@ export class EvaluationsAPI {
     const messageIndex = messageHistory.findIndex((msg) => msg.id === messageId);
 
     const feedbackData = {
-      assistantId: assistantId,
       type: 'rating',
       data: {
         rating: rating,
@@ -93,13 +92,4 @@ export class EvaluationsAPI {
     const result = await this.client.post('/api/v1/evaluations/feedback', feedbackData);
     return result;
   }
-}
-
-/**
- * Create a new Evaluations API instance
- * @param {string} baseUrl - Base URL for the API
- * @returns {EvaluationsAPI} Evaluations API instance
- */
-export function createEvaluationsAPI(baseUrl) {
-  return new EvaluationsAPI(baseUrl);
 }

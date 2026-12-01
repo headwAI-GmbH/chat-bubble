@@ -4,10 +4,10 @@
  */
 
 export { HeadwAIAPIClient, createAPIClient } from './client.js';
-export { ChatsAPI, createChatsAPI } from './chats.js';
-export { EvaluationsAPI, createEvaluationsAPI } from './evaluations.js';
-export { TagsAPI, createTagsAPI } from './tags.js';
-export { TitlesAPI, createTitlesAPI } from './titles.js';
+export { ChatsAPI } from './chats.js';
+export { EvaluationsAPI } from './evaluations.js';
+export { TagsAPI } from './tags.js';
+export { TitlesAPI } from './titles.js';
 
 // Import the classes for use in createHeadwAIAPI
 import { ChatsAPI } from './chats.js';
@@ -18,10 +18,10 @@ import { TitlesAPI } from './titles.js';
 /**
  * Create a complete HeadwAI API instance with all services
  * @param {string} baseUrl - Base URL for the API
- * @param {string} apiKey - Optional API key for authentication
+ * @param {string} apiKey - Open WebUI API key
  * @returns {Object} Object containing all API service instances
  */
-export function createHeadwAIAPI(baseUrl, apiKey = null) {
+export function createHeadwAIAPI(baseUrl, apiKey) {
   return {
     chats: new ChatsAPI(baseUrl, apiKey),
     evaluations: new EvaluationsAPI(baseUrl, apiKey),

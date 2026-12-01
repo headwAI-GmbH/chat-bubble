@@ -236,7 +236,7 @@
   // Static history for deep-chat - only set once when component loads
   let deepChatHistory = initialHistory;
 
-  // Reactive connect configuration that includes API key if provided
+  // Reactive connect configuration that includes the API key
   const connect = {
     type: 'websocket',
     url: (() => {
@@ -244,7 +244,7 @@
     })(),
     headers: {
       'Content-Type': 'application/json',
-      ...(apiKey && { Authorization: `Bearer ${apiKey}` }),
+      Authorization: `Bearer ${apiKey}`,
     },
     additionalBodyProps: {
       // background_tasks: {
@@ -419,7 +419,7 @@
               logger.log('🏷️ Saving tags to backend...');
               // Save all tags concurrently and log results
               const tagPromises = generatedTags.map((tagName) =>
-                headwaiAPI.chats.storeTag(currentChatId, assistantId, tagName),
+                headwaiAPI.chats.storeTag(currentChatId, tagName),
               );
               const results = await Promise.allSettled(tagPromises);
               results.forEach((result, idx) => {

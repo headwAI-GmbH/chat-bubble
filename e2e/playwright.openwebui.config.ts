@@ -11,7 +11,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: 1,
-  timeout: 60 * 1000, // 1 minute per test
+  timeout: 180 * 1000, // 3 minutes per test, the first one waits for the backend
   expect: {
     timeout: 10 * 1000, // 10 seconds for expect assertions
   },

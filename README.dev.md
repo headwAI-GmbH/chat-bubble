@@ -1,6 +1,6 @@
-# HeadwAI Chat Bubble
+# HeadwAI Chat Bubble for Open WebUI
 
-The chat bubble is based on a Svelte integration for the [deep-chat](https://www.npmjs.com/package/deep-chat) component, providing an easy-to-use AI chat interface for your web applications.
+The chat bubble connects a website to an [Open WebUI](https://openwebui.com) instance, the only supported backend. It is based on a Svelte integration for the [deep-chat](https://www.npmjs.com/package/deep-chat) component, providing an easy-to-use AI chat interface for your web applications.
 
 ## Development
 
@@ -8,6 +8,7 @@ The chat bubble is based on a Svelte integration for the [deep-chat](https://www
 
 - Node.js (version 16 or higher)
 - npm or yarn
+- An Open WebUI instance with API keys enabled, and the API key of a user that can access the model
 
 ### Setup
 
@@ -55,7 +56,8 @@ All configuration attributes listed in the [Configuration section of README.md](
 
 ```bash
 # Production .env file - Core API Configuration
-VITE_CHAT_BUBBLE_API_URL=https://company.headwai-one.at
+VITE_CHAT_BUBBLE_API_URL=https://company.open-webui.org
+VITE_CHAT_BUBBLE_API_KEY=your-api-key-here
 VITE_CHAT_BUBBLE_ASSISTANT_ID=customer-support-assistant-id
 
 # Message Configuration
@@ -78,7 +80,8 @@ VITE_CHAT_BUBBLE_CHAT_TITLE=Customer Support
 <script>
   // Runtime configuration override
   window.HEADWAI_CHAT_BUBBLE_CONFIG = {
-    apiUrl: 'https://company.headwai-one.at',
+    apiUrl: 'https://company.open-webui.org',
+    apiKey: 'your-api-key-here',
     assistantId: 'customer-support-assistant-id',
   };
 </script>
@@ -89,7 +92,9 @@ VITE_CHAT_BUBBLE_CHAT_TITLE=Customer Support
 ```html
 <div
   data-chat-bubble
-  data-chat-bubble-api-url="https://company.headwai-one.at"
+  data-chat-bubble-api-url="https://company.open-webui.org"
+  data-chat-bubble-api-key="your-api-key-here"
+  data-chat-bubble-assistant-id="customer-support-assistant-id"
   data-chat-bubble-user-message-background-color="#ff9500"
   data-chat-bubble-ai-message-background-color="#00c851"
   data-chat-bubble-user-message-text-color="#ffffff"
@@ -163,7 +168,7 @@ Once published to NPM, your package is automatically available on jsDelivr:
 
 ### APIs Called
 
-The HeadwAI Chat Bubble makes requests to the following API endpoints:
+The HeadwAI Chat Bubble makes requests to the following Open WebUI API endpoints. `{apiUrl}` is the URL of the Open WebUI instance:
 
 #### 1. Chat Creation API
 
@@ -171,9 +176,9 @@ The HeadwAI Chat Bubble makes requests to the following API endpoints:
 - **Method**: POST
 - **Purpose**: Create a new chat session when starting a conversation
 - **Header**:
-  The value of the Origin header must include the a white listed domain in the `Publish Model` configuration.
+  The API key of the Open WebUI user is sent as bearer token.
 
-Origin: http://localhost:5174
+Authorization: Bearer your-api-key-here
 
 ##### Create new chat
 
@@ -183,7 +188,6 @@ For a brand new chat without any initial messages and the a with the title New C
 
 ```javascript
 {
-    "assistantId": "customer-support-assistant-id",
     "chat": {
     },
     "folder_id": null
@@ -214,7 +218,6 @@ For a brand new chat without any initial messages and the a with the title New C
 
 ```javascript
 {
-    "assistantId": "customer-support-assistant-id",
     "chat": {
         "id": "",
         "title": "New Chatbubble Chat", // Choose Title
@@ -333,9 +336,9 @@ For a brand new chat without any initial messages and the a with the title New C
 - **Method**: WebSocket (streaming)
 - **Purpose**: Main chat conversation endpoint for sending messages and receiving AI responses
 - **Header**:
-  The value of the Origin header must include the a white listed domain in the `Publish Assistant` configuration.
+  The API key of the Open WebUI user is sent as bearer token.
 
-Origin: http://localhost:5174
+Authorization: Bearer your-api-key-here
 
 - **Request Format**:
 
@@ -462,15 +465,14 @@ The content is returned in `choices.message.content` as a whole
 - **Method**: POST
 - **Purpose**: Store/update chat history and conversation state
 - **Header**:
-  The value of the Origin header must include the a white listed domain in the `Publish Assistant` configuration.
+  The API key of the Open WebUI user is sent as bearer token.
 
-Origin: http://localhost:5174
+Authorization: Bearer your-api-key-here
 
 - **Request Body**:
 
 ```javascript
 {
-    "assistantId": "customer-support-assistant-id",
     "chat": {
         "models": [
             "customer-support-assistant-id"
@@ -624,11 +626,15 @@ Origin: http://localhost:5174
 - **Endpoint**: `{apiUrl}/api/v1/evaluations/feedback`
 - **Method**: POST
 - **Purpose**: Submit user feedback (thumbs up/down) for AI responses
+- **Header**:
+  The API key of the Open WebUI user is sent as bearer token.
+
+Authorization: Bearer your-api-key-here
+
 - **Request Body**:
 
 ```javascript
 {
-    "assistantId": "customer-support-assistant-id",
     "type": "rating",
     "data": {
         "rating": 1, // 1 for postive, -1 for negative
@@ -727,7 +733,6 @@ Origin: http://localhost:5174
 
 ```javascript
 {
-  "assistantId": "customer-support-assistant-id",
   "type": "rating",
   "data": {
     "rating": 1, // 1 for positive, -1 for negative
@@ -850,7 +855,8 @@ Origin: http://localhost:5174
 
 ### Common Issues
 
-**CORS Errors**: Ensure your API endpoint allows requests from your domain
+**CORS Errors**: Ensure your Open WebUI instance allows requests from your domain (`CORS_ALLOW_ORIGIN`)  
+**401 Unauthorized**: Check that `apiKey` is set to a valid Open WebUI API key and that API keys are enabled in the Open WebUI admin settings  
 **Environment Variables Not Loading**: Ensure variables are prefixed with `VITE_CHAT_BUBBLE_`
 **CDN Version Delays**: Sometimes the `@latest` tag on jsDelivr CDN takes time to propagate to all edge servers and may not deliver the newest version immediately. If you need the latest features or fixes, specify the exact version number instead of using `@latest`:
 
