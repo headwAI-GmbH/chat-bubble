@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [10.0.1] - 2026-12-01
+
+### Changed
+
+- Updated deep-chat from 2.4.2 to 2.5.1
+- Chat completions requests no longer send the empty `params` and `tool_servers` fields, and `{{USER_LANGUAGE}}` is `de-AT` instead of `en-GB`.
+- Simplified the streaming code and removed unused code
+- Shortened the README and moved all attributes to `docs/configuration.md`. Rewrote README.dev.md.
+
+### Fixed
+
+- Errors sent by Open WebUI during a streamed response show the configured `errorMessage`
+- Speech bubble hint attributes can be set as data attributes
+- Links in HTML content get `rel="noopener noreferrer"`
+
 ## [10.0.0] - 2026-11-30
 
 ### Removed
