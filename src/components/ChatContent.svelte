@@ -29,12 +29,10 @@
     currentUserMessageContent,
     currentAssistantMessageSources,
     currentReferences,
-    currentAssistantMessageContent,
     currentAssistantMessageId,
     currentUserMessageId,
     chatId,
     messageHistory,
-    isChatOpen,
     generatedChatTitle,
   } from '../stores.js';
   import { logger } from '../logger.js';
@@ -238,25 +236,11 @@
 
   // Reactive connect configuration that includes the API key
   const connect = {
-    type: 'websocket',
-    url: (() => {
-      return `${apiUrl}/api/chat/completions`;
-    })(),
+    url: `${apiUrl}/api/chat/completions`,
     headers: {
-      'Content-Type': 'application/json',
       Authorization: `Bearer ${apiKey}`,
     },
     additionalBodyProps: {
-      // background_tasks: {
-      //   title_generation: true,
-      //   tags_generation: true,
-      //   follow_up_generation: false,
-      // },
-      // chat_id, id, parent_id and user_message are deliberately not sent. Backend >= 0.12
-      // routes requests with chat_id + message id through its WebSocket event emitter (the HTTP
-      // call returns null) and rejects them without an id (409). Without these fields the
-      // request is a legacy call without chat management and streams plain SSE. The bubble
-      // persists the chat itself.
       features: {
         image_generation: false,
         code_interpreter: false,
@@ -264,11 +248,7 @@
         memory: false,
       },
       model: assistantId,
-      // model_item: {} // placeholder for model item if needed
-      params: {},
-      // session_id: 'chat-bubble-session', // placeholder for session ID
       stream: true, // Ensure the API endpoint knows we want streaming
-      tool_servers: [],
       variables: {
         '{{USER_NAME}}': 'David Schneebauer | headwAI GmbH',
         '{{USER_LOCATION}}': 'Unknown',
@@ -283,7 +263,7 @@
         }),
         '{{CURRENT_TIMEZONE}}':
           Intl.DateTimeFormat().resolvedOptions().timeZone,
-        '{{USER_LANGUAGE}}': 'en-GB',
+        '{{USER_LANGUAGE}}': 'de-AT',
       },
     },
     stream: true,
@@ -657,7 +637,7 @@
       logger.log('assistantMessageSources:', response.sources);
     }
 
-    // Extract references from response if available (for both streaming and non-streaming)
+    // Extract references from response if available
     try {
       const references = extractReferences(response);
       if (references.length > 0) {
@@ -669,53 +649,9 @@
       logger.error('Error extracting references:', error);
     }
 
-    // Handle streaming responses - these come as server-sent events
-    if (response.choices && response.choices[0] && response.choices[0].delta) {
-      const delta = response.choices[0].delta;
-      const content = delta.content || '';
-
-      // Accumulate the streaming response
-      if (content) {
-        currentAssistantMessageContent.update((msg) => msg + content);
-      }
-
-      // Check if this is the end of the stream
-      if (response.choices[0].finish_reason) {
-        logger.log('Streaming response ended');
-      }
-
-      return transformMessageHeadwaiToDeepChat({
-        role: delta.role,
-        content: content,
-      });
-    }
-
-    // Handle OpenAI chat completion format (non-streaming)
-    if (
-      response.choices &&
-      response.choices[0] &&
-      response.choices[0].message
-    ) {
-      const message = response.choices[0].message;
-      logger.log('Non-streaming response received');
-
-      return transformMessageHeadwaiToDeepChat({
-        role: message.role,
-        content: message.content,
-      });
-    }
-
-    // If it's already in the correct format, return as is
-    if (response.text || response.html || response.files) {
-      return response;
-    }
-
-    // Fallback - try to extract text from response
-    if (typeof response === 'string') {
-      return { text: response };
-    }
-
-    return response;
+    return response.error
+      ? { error: errorMessage }
+      : { text: response.choices?.[0]?.delta?.content || '' };
   };
 
   // Function to create a new chat session
@@ -782,14 +718,13 @@
 
       storeChatHistory(
         $currentUserMessageContent,
-        $currentAssistantMessageContent,
+        message.text || '',
         $currentAssistantMessageSources,
       );
 
       addFeedbackMessage();
 
       currentUserMessageContent.set('');
-      currentAssistantMessageContent.set('');
       currentAssistantMessageSources.set([]);
       currentReferences.set([]);
       currentUserMessageId.set(null);
@@ -1021,7 +956,7 @@
 
     try {
       // Update assistant message with feedback using the API
-      const success = await headwaiAPI.chats.updateAssistantMessageWithFeedback(
+      const success = await headwaiAPI.chats.storeChatHistory(
         $chatId,
         assistantId,
         $messageHistory,
@@ -1060,7 +995,6 @@
       chatId.set(null);
       messageHistory.set([]);
       currentReferences.set([]);
-      currentAssistantMessageContent.set('');
       currentUserMessageContent.set('');
       currentAssistantMessageSources.set([]);
       currentUserMessageId.set(null);
@@ -1072,19 +1006,17 @@
       generatedChatTitle.set(null);
     }
 
-    // Deep Chat renders its submit button as a <div> with onclick only — no tabIndex and
-    // no keydown handler, so it is unreachable by keyboard. Patch it via the shadow DOM.
+    // Deep Chat's submit button is a <div role="button"> that handles Enter but not Space.
+    // Patch it via the shadow DOM.
     let a11yObserver;
     function patchSubmitButton() {
       const shadow = deepChatRef?.shadowRoot;
       if (!shadow) return;
       const btn = shadow.querySelector('.submit-button');
       if (!btn || btn.hasAttribute('data-a11y-patched')) return;
-      btn.setAttribute('tabindex', '0');
-      btn.setAttribute('role', 'button');
       btn.setAttribute('data-a11y-patched', '');
       btn.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
+        if (e.key === ' ') {
           e.preventDefault();
           btn.click();
         }
@@ -1107,10 +1039,6 @@
     // Reset to initial history when starting a new chat
     deepChatHistory = initialHistory;
     logger.log('Reset deep-chat history for new chat');
-  } else if ($isChatOpen && $chatId) {
-    // If chat is opened and there's already a chat session, keep it
-    // This maintains the conversation when user minimizes/maximizes chat
-    logger.log('Chat reopened with existing session');
   }
 </script>
 

@@ -86,7 +86,6 @@
     chatId,
     messageHistory,
     currentReferences,
-    currentAssistantMessageContent,
     currentUserMessageContent,
     currentAssistantMessageSources,
     isChatOpen,
@@ -117,7 +116,6 @@
     chatId.set(null);
     messageHistory.set([]);
     currentReferences.set([]);
-    currentAssistantMessageContent.set('');
     currentUserMessageContent.set('');
     currentAssistantMessageSources.set([]);
     generatedChatTitle.set(null);

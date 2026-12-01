@@ -58,52 +58,6 @@ export class HeadwAIAPIClient {
       return null;
     }
   }
-
-  /**
-   * Make a GET request to the API
-   * @param {string} endpoint - API endpoint path
-   * @param {Object} options - Additional request options
-   * @returns {Promise<Object|null>} Response data or null on error
-   */
-  async get(endpoint, options = {}) {
-    try {
-      const url = `${this.baseUrl}${endpoint}`;
-      
-      const headers = {
-        Accept: 'application/json',
-        ...options.headers,
-        Authorization: `Bearer ${this.apiKey}`,
-      };
-
-      const requestConfig = {
-        method: 'GET',
-        headers,
-        ...options,
-      };
-
-      logger.log(`API GET Request to ${url}`);
-
-      const response = await fetch(url, requestConfig);
-
-      if (response.ok) {
-        const result = await response.json();
-        logger.log(`API GET Success for ${endpoint}:`, result);
-        return result;
-      } else {
-        const errorData = await response.json().catch(() => null);
-        logger.error(
-          `API GET Failed for ${endpoint}:`,
-          response.status,
-          response.statusText,
-          errorData,
-        );
-        return null;
-      }
-    } catch (error) {
-      logger.error(`API GET Error for ${endpoint}:`, error);
-      return null;
-    }
-  }
 }
 
 /**

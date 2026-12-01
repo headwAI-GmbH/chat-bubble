@@ -148,38 +148,3 @@ export function initI18n(configLocale = null) {
 
   return t;
 }
-
-/**
- * Format date according to locale
- * @param {Date|number} date - Date to format
- * @param {string} locale - Locale code
- * @returns {string} Formatted date string
- */
-export function formatDate(date, locale) {
-  try {
-    const dateObj = typeof date === 'number' ? new Date(date) : date;
-    return dateObj.toLocaleDateString(locale);
-  } catch (error) {
-    logger.error('Error formatting date:', error);
-    return new Date(date).toLocaleDateString();
-  }
-}
-
-/**
- * Format time according to locale
- * @param {Date|number} date - Date to format
- * @param {string} locale - Locale code
- * @returns {string} Formatted time string
- */
-export function formatTime(date, locale) {
-  try {
-    const dateObj = typeof date === 'number' ? new Date(date) : date;
-    return dateObj.toLocaleTimeString(locale, {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch (error) {
-    logger.error('Error formatting time:', error);
-    return new Date(date).toLocaleTimeString();
-  }
-}

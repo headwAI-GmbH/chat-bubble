@@ -186,23 +186,6 @@ export class ChatsAPI {
   }
 
   /**
-   * Update assistant message with feedback information
-   * @param {string} chatId - Chat ID
-   * @param {string} assistantId - Assistant ID
-   * @param {Array} messageHistory - Current message history
-   * @param {string} [title] - Optional chat title to update
-   * @returns {Promise<Object|null>} API response object on success, null on failure
-   */
-  async updateAssistantMessageWithFeedback(
-    chatId,
-    assistantId,
-    messageHistory,
-    title = null,
-  ) {
-    return this.storeChatHistory(chatId, assistantId, messageHistory, title);
-  }
-
-  /**
    * Store a single tag for a chat
    * @param {string} chatId - Chat ID
    * @param {string} tagName - Tag name to store
