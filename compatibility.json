@@ -1,5 +1,20 @@
 [
   {
+    "widgetVersion": "10.0.1",
+    "openWebUIVersions": [
+      "v0.13.3"
+    ],
+    "supportedFeatures": [
+      "basic-config",
+      "colors",
+      "messages",
+      "localization",
+      "speech-bubble-hints",
+      "error-message",
+      "message-bubble-max-width"
+    ]
+  },
+  {
     "widgetVersion": "10.0.0",
     "openWebUIVersions": [
       "v0.13.3",
