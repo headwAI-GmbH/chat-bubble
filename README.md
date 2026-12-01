@@ -157,6 +157,7 @@ Open WebUI versions the HeadwAI Chat Bubble was tested against. Since chat bubbl
 <!-- compatibility:start -->
 | Chat Bubble | HeadwAI ONE | Open WebUI |
 | --- | --- | --- |
+| 10.0.0 | – | v0.13.3, v0.13.4, v0.13.5 |
 | 9.0.0 | v0.11.3-1, v0.11.4-2, v0.12.3-1, v0.12.4-2, v0.12.5-1, v0.13.4-1 | v0.12.2, v0.12.3, v0.12.4, v0.13.2, v0.13.3, v0.13.4 |
 | 8.4.0 | v0.9.1-6, v0.11.3-1, v0.11.4-2 | – |
 | 8.3.5 | v0.9.1-6 | – |
