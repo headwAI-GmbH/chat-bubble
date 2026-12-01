@@ -1,6 +1,6 @@
 {
   "name": "@headwai/chat-bubble",
-  "version": "10.0.0",
+  "version": "10.0.1",
   "description": "A chat bubble to interact with an Open WebUI instance",
   "type": "module",
   "files": [
