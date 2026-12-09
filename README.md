@@ -42,7 +42,7 @@ See [how to get the API key](docs/configuration.md#get-the-api-key) and [how to 
 
 > **Note:** The API key is visible in the page source of your website. Use a dedicated user that only has access to the model used by the HeadwAI Chat Bubble.
 
-To pin a version, replace `@latest` with a version number, e.g. `@10.0.1`.
+To pin a version, replace `@latest` with a version number, e.g. `@11.0.0`.
 
 ## Configuration
 

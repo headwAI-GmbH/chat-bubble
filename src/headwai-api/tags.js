@@ -25,7 +25,7 @@ export class TagsAPI {
       };
 
       const result = await this.client.post(
-        '/api/v1/tasks/tags/completions',
+        '/api/v1/system_model/tags/completions',
         requestBody,
       );
 
