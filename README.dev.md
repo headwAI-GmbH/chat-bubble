@@ -32,6 +32,10 @@ Precedence, highest first: data attributes, `window.HEADWAI_CHAT_BUBBLE_CONFIG`,
 
 > **Warning:** Vite embeds the values of `.env` into the bundle, **including the API key**. Don't publish or share a `dist-widget/` that was built with a `.env` file. Releases are built in CI without one.
 
+## Testing
+
+> **End-to-end tests:** See **[e2e/README.md](e2e/README.md)** for running, debugging and testing other Open WebUI versions. The tests use Playwright and Docker and run from `e2e/`.
+
 ## Release
 
 1. Bump the version with `npm version patch|minor|major --no-git-tag-version`. Pull requests to `main` fail if the version already exists on npm.
@@ -44,7 +48,7 @@ To publish a release candidate from a branch, start the publish workflow manuall
 
 The compatibility table in [README.md](README.md#compatibility) is generated from [`compatibility.json`](compatibility.json) on the `main` branch, which the [configurator](https://chat-bubble.headwai.org/) also reads. Adding a tested Open WebUI version doesn't require a new chat bubble release: edit `compatibility.json`, run `npm run compatibility:table` and merge to `main`.
 
-The [Compatibility Matrix workflow](.github/workflows/compatibility.yml) tests the chat bubble against the last three releases of Open WebUI. On pull requests it tests the source and reports the results in the run summary. After each release (or when started manually) it tests the published version and opens a pull request that adds the passing combinations.
+After each release, the [Compatibility Matrix workflow](.github/workflows/compatibility.yml) opens a pull request that adds the passing combinations. See [e2e/README.md](e2e/README.md#ci).
 
 ## Open WebUI API
 
