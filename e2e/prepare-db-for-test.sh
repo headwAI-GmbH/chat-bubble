@@ -117,8 +117,19 @@ run_sql "insert chat bubble model" model <<SQL
 INSERT INTO model (id, user_id, base_model_id, name, meta, params, created_at, updated_at, is_active) VALUES('test-admin-assistant','7a9b8155-82f6-41db-920c-d1aceb024c30','gpt-4o','Test Admin Assistant','{"profile_image_url": "/static/favicon.png", "description": null, "capabilities": {"file_context": true, "vision": true, "file_upload": true, "web_search": true, "image_generation": true, "code_interpreter": true, "citations": true, "status_updates": true, "builtin_tools": true}, "suggestion_prompts": null, "tags": [], "builtinTools": {"time": true, "memory": true, "chats": true, "notes": true, "knowledge": true, "channels": true, "web_search": true, "image_generation": true, "code_interpreter": true}}','{}',1772557393,1772557393,1);
 SQL
 
+# Open WebUI 0.14.0 and later store the SHA-256 digest of an API key and a hint
+# instead of the key itself
+API_KEY="sk-test-api-key"
+if [ "$(printf '%s\n' "0.14.0" "$VERSION" | sort -V | head -1)" = "0.14.0" ]; then
+  API_KEY_VALUE=$(printf '%s' "$API_KEY" | sha256sum | cut -d' ' -f1)
+  API_KEY_DATA="'{\"hint\": \"${API_KEY:0:3}…${API_KEY: -4}\"}'"
+else
+  API_KEY_VALUE="$API_KEY"
+  API_KEY_DATA="NULL"
+fi
+
 run_sql "insert api key for test admin" api_key <<SQL
-INSERT INTO api_key (id, user_id, "key", data, expires_at, last_used_at, created_at, updated_at) VALUES('key_7a9b8155-82f6-41db-920c-d1aceb024c30','7a9b8155-82f6-41db-920c-d1aceb024c30','sk-test-api-key',NULL,NULL,NULL,1772705231,1772705231);
+INSERT INTO api_key (id, user_id, "key", data, expires_at, last_used_at, created_at, updated_at) VALUES('key_7a9b8155-82f6-41db-920c-d1aceb024c30','7a9b8155-82f6-41db-920c-d1aceb024c30','$API_KEY_VALUE',$API_KEY_DATA,NULL,NULL,1772705231,1772705231);
 SQL
 
 # Verify critical tables have expected data

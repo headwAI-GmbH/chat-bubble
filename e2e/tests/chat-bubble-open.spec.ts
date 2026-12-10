@@ -99,6 +99,41 @@ test('Feedback works for response', async ({ page }) => {
   expect((await poorFeedbackResponse).status()).toBe(200);
 });
 
+/**
+ * Wait for a POST to the given API path. The bubble swallows errors from
+ * background calls such as title and tag generation, so tests check the HTTP
+ * status directly. Unsupported backends answer with 404/405.
+ */
+function waitForPost(page: Page, path: string) {
+  return page.waitForResponse(
+    (resp) =>
+      new URL(resp.url()).pathname === path &&
+      resp.request().method() === 'POST',
+  );
+}
+
+test('Title is generated after the first answer', async ({ page }) => {
+  const titleResponse = waitForPost(
+    page,
+    '/api/v1/system_model/title/completions',
+  );
+
+  await openAndSendMessage(page, 'What is the first name of Mozart?');
+
+  expect((await titleResponse).status()).toBe(200);
+});
+
+test('Tags are generated after an answer', async ({ page }) => {
+  const tagsResponse = waitForPost(
+    page,
+    '/api/v1/system_model/tags/completions',
+  );
+
+  await openAndSendMessage(page, 'What is the first name of Mozart?');
+
+  expect((await tagsResponse).status()).toBe(200);
+});
+
 test('Information button shows information', async ({ page }) => {
   await navigateToApp(page);
   await openChatBubble(page);
