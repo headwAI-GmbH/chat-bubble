@@ -23,7 +23,7 @@ export class TitlesAPI {
       ...(chatId && { chat_id: chatId }),
     };
 
-    const result = await this.client.post('/api/v1/tasks/title/completions', requestData);
+    const result = await this.client.post('/api/v1/system_model/title/completions', requestData);
 
     if (result && result.choices && result.choices[0] && result.choices[0].message) {
       const titleContent = result.choices[0].message.content;

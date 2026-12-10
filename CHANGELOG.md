@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [11.0.0] - 2026-12-09
+
+### Changed
+
+- **Breaking:** Chat titles and tags are generated with `/api/v1/system_model/title/completions` and `/api/v1/system_model/tags/completions`, the endpoints introduced in Open WebUI 0.14.0. Older Open WebUI versions don't generate titles or tags with this version, use 10.0.1 for them.
+
 ## [10.0.1] - 2026-12-01
 
 ### Changed

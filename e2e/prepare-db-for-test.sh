@@ -117,8 +117,19 @@ run_sql "insert chat bubble model" model <<SQL
 INSERT INTO model (id, user_id, base_model_id, name, meta, params, created_at, updated_at, is_active) VALUES('test-admin-assistant','7a9b8155-82f6-41db-920c-d1aceb024c30','gpt-4o','Test Admin Assistant','{"profile_image_url": "/static/favicon.png", "description": null, "capabilities": {"file_context": true, "vision": true, "file_upload": true, "web_search": true, "image_generation": true, "code_interpreter": true, "citations": true, "status_updates": true, "builtin_tools": true}, "suggestion_prompts": null, "tags": [], "builtinTools": {"time": true, "memory": true, "chats": true, "notes": true, "knowledge": true, "channels": true, "web_search": true, "image_generation": true, "code_interpreter": true}}','{}',1772557393,1772557393,1);
 SQL
 
+# Open WebUI 0.14.0 and later store the SHA-256 digest of an API key and a hint
+# instead of the key itself
+API_KEY="sk-test-api-key"
+if [ "$(printf '%s\n' "0.14.0" "$VERSION" | sort -V | head -1)" = "0.14.0" ]; then
+  API_KEY_VALUE=$(printf '%s' "$API_KEY" | sha256sum | cut -d' ' -f1)
+  API_KEY_DATA="'{\"hint\": \"${API_KEY:0:3}…${API_KEY: -4}\"}'"
+else
+  API_KEY_VALUE="$API_KEY"
+  API_KEY_DATA="NULL"
+fi
+
 run_sql "insert api key for test admin" api_key <<SQL
-INSERT INTO api_key (id, user_id, "key", data, expires_at, last_used_at, created_at, updated_at) VALUES('key_7a9b8155-82f6-41db-920c-d1aceb024c30','7a9b8155-82f6-41db-920c-d1aceb024c30','sk-test-api-key',NULL,NULL,NULL,1772705231,1772705231);
+INSERT INTO api_key (id, user_id, "key", data, expires_at, last_used_at, created_at, updated_at) VALUES('key_7a9b8155-82f6-41db-920c-d1aceb024c30','7a9b8155-82f6-41db-920c-d1aceb024c30','$API_KEY_VALUE',$API_KEY_DATA,NULL,NULL,1772705231,1772705231);
 SQL
 
 # Verify critical tables have expected data
@@ -159,86 +170,108 @@ env | grep -iE 'OPENAI|ENABLE_OPENAI' | sort || echo "(no OpenAI env vars found)
 # Use internal backend URL for API calls from inside container
 API_URL="$WEBUI_URL"
 
-# Try to get admin token (non-fatal if it fails)
-echo "Attempting to get admin token..."
+# Get an admin token. Open WebUI allows only 15 sign-ins per email within 3
+# minutes (hard-coded), and this script runs before every test. The token is
+# therefore stored in the container and reused while the backend accepts it.
+# The container, and with it the token, is recreated for every test run.
+ADMIN_TOKEN_FILE="/tmp/e2e-admin-token"
 ADMIN_BEARER_TOKEN=""
-if ADMIN_BEARER_TOKEN=$(curl -s --fail-with-body "$API_URL/api/v1/auths/signin" \
-  -H 'Content-Type: application/json' \
-  --data-raw '{"email":"test.admin@headwai.org","password":"'$PASSWORD'"}' 2>/dev/null | jq -r .token 2>/dev/null) && [ "$ADMIN_BEARER_TOKEN" != "null" ] && [ -n "$ADMIN_BEARER_TOKEN" ]; then
-  
-  echo "Got admin token, configuring admin settings, OpenAI connection, and cleanup..."
-
-  # Merge our overrides onto the backend's current config so newly added
-  # required fields (the image is the moving :main tag) don't break the POST
-  ADMIN_CONFIG_OVERRIDES='{"SHOW_ADMIN_DETAILS":true,"ADMIN_EMAIL":null,"WEBUI_URL":"","ENABLE_SIGNUP":false,"ENABLE_API_KEYS":true,"ENABLE_API_KEYS_ENDPOINT_RESTRICTIONS":false,"API_KEYS_ALLOWED_ENDPOINTS":"","DEFAULT_USER_ROLE":"pending","DEFAULT_GROUP_ID":"","JWT_EXPIRES_IN":"4w","ENABLE_COMMUNITY_SHARING":true,"ENABLE_MESSAGE_RATING":true,"ENABLE_FOLDERS":true,"FOLDER_MAX_FILE_COUNT":"","ENABLE_AUTOMATIONS":false,"ENABLE_CHANNELS":false,"ENABLE_CALENDAR":false,"ENABLE_MEMORIES":true,"ENABLE_NOTES":true,"ENABLE_USER_WEBHOOKS":false,"ENABLE_USER_STATUS":true,"PENDING_USER_OVERLAY_TITLE":"","PENDING_USER_OVERLAY_CONTENT":"","RESPONSE_WATERMARK":""}'
-
-  if ! CURRENT_ADMIN_CONFIG=$(curl -s --fail-with-body "$API_URL/api/v1/auths/admin/config" \
-    -H "authorization: Bearer $ADMIN_BEARER_TOKEN"); then
-    echo "ERROR: Could not fetch current admin config via API"
-    exit 1
-  fi
-  ADMIN_CONFIG_PAYLOAD=$(jq -c --argjson overrides "$ADMIN_CONFIG_OVERRIDES" '. + $overrides' <<<"$CURRENT_ADMIN_CONFIG")
-
-  echo "Enabling API keys via admin config..."
-  if ADMIN_CONFIG_RESPONSE=$(curl -s --fail-with-body "$API_URL/api/v1/auths/admin/config" \
-    -X 'POST' \
-    -H 'Content-Type: application/json' \
-    -H "authorization: Bearer $ADMIN_BEARER_TOKEN" \
-    --data-raw "$ADMIN_CONFIG_PAYLOAD" 2>&1); then
-    echo "Admin config updated via API"
+if [ -s "$ADMIN_TOKEN_FILE" ]; then
+  ADMIN_BEARER_TOKEN=$(cat "$ADMIN_TOKEN_FILE")
+  if curl -s -o /dev/null --fail "$API_URL/api/v1/auths/" -H "authorization: Bearer $ADMIN_BEARER_TOKEN"; then
+    echo "Reusing admin token"
   else
-    echo "ERROR: Could not update admin config via API: $ADMIN_CONFIG_RESPONSE"
-    exit 1
+    echo "Stored admin token was rejected, signing in again"
+    ADMIN_BEARER_TOKEN=""
   fi
-
-  echo "Verifying API key feature is enabled..."
-  ENABLE_API_KEYS_CHECK=$(curl -s --fail-with-body "$API_URL/api/v1/auths/admin/config" \
-    -H "authorization: Bearer $ADMIN_BEARER_TOKEN" 2>/dev/null | jq -r '.ENABLE_API_KEYS // false' 2>/dev/null)
-
-  if [ "$ENABLE_API_KEYS_CHECK" = "true" ]; then
-    echo "  OK: ENABLE_API_KEYS is true"
-  else
-    echo "ERROR: ENABLE_API_KEYS is not true"
-    exit 1
-  fi
-
-  OPENAI_CONFIG_PAYLOAD='{"ENABLE_OPENAI_API":true,"OPENAI_API_BASE_URLS":["http://mock-llm:8000"],"OPENAI_API_KEYS":["your-secret-api-key"],"OPENAI_API_CONFIGS":{"0":{"enable":true,"tags":[],"prefix_id":"","model_ids":[],"connection_type":"external","auth_type":"bearer"}}}'
-  if OPENAI_CONFIG_RESPONSE=$(curl -s --fail-with-body "$API_URL/openai/config/update" \
-    -X 'POST' \
-    -H 'Content-Type: application/json' \
-    -H "authorization: Bearer $ADMIN_BEARER_TOKEN" \
-    --data-raw "$OPENAI_CONFIG_PAYLOAD" 2>&1); then
-    echo "OpenAI config updated via API"
-  else
-    echo "ERROR: Could not update OpenAI config via API: $OPENAI_CONFIG_RESPONSE"
-    exit 1
-  fi
-
-  echo "Verifying OpenAI config via API..."
-  OPENAI_CONFIG_CHECK=$(curl -s --fail-with-body "$API_URL/openai/config" \
-    -H "authorization: Bearer $ADMIN_BEARER_TOKEN" 2>/dev/null | jq -r '.OPENAI_API_BASE_URLS[]?' 2>/dev/null | grep -c "mock-llm" || echo "0")
-  
-  if [ "$OPENAI_CONFIG_CHECK" -gt 0 ]; then
-    echo "  OK: mock-llm endpoint found in OpenAI config"
-  else
-    echo "ERROR: mock-llm endpoint not found in OpenAI config"
-    exit 1
-  fi
-  
-  # Delete all files (non-fatal)
-  curl -s --fail-with-body "$API_URL/api/v1/files/all" \
-    -X 'DELETE' \
-    -H "authorization: Bearer $ADMIN_BEARER_TOKEN" >/dev/null 2>&1 || echo "Warning: Could not delete files"
-  
-  # Reset retrieval database (non-fatal)
-  curl -s --fail-with-body "$API_URL/api/v1/retrieval/reset/db" \
-    -X 'POST' \
-    -H "authorization: Bearer $ADMIN_BEARER_TOKEN" >/dev/null 2>&1 || echo "Warning: Could not reset retrieval database"
-  
-  echo "API cleanup completed"
-else
-  echo "Warning: Could not get admin token - backend may not be ready yet. Database is prepared, tests can proceed."
 fi
+
+if [ -z "$ADMIN_BEARER_TOKEN" ]; then
+  echo "Signing in as test admin..."
+  if ! SIGNIN_RESPONSE=$(curl -s --fail-with-body "$API_URL/api/v1/auths/signin" \
+    -H 'Content-Type: application/json' \
+    --data-raw '{"email":"test.admin@headwai.org","password":"'$PASSWORD'"}' 2>&1); then
+    echo "ERROR: Could not sign in as test admin: $SIGNIN_RESPONSE"
+    exit 1
+  fi
+  ADMIN_BEARER_TOKEN=$(jq -r '.token // empty' <<<"$SIGNIN_RESPONSE")
+  if [ -z "$ADMIN_BEARER_TOKEN" ]; then
+    echo "ERROR: Sign-in response contains no token: $SIGNIN_RESPONSE"
+    exit 1
+  fi
+  printf '%s' "$ADMIN_BEARER_TOKEN" >"$ADMIN_TOKEN_FILE"
+fi
+
+echo "Configuring admin settings, OpenAI connection, and cleanup..."
+
+# Merge our overrides onto the backend's current config so newly added
+# required fields (the image is the moving :main tag) don't break the POST
+ADMIN_CONFIG_OVERRIDES='{"SHOW_ADMIN_DETAILS":true,"ADMIN_EMAIL":null,"WEBUI_URL":"","ENABLE_SIGNUP":false,"ENABLE_API_KEYS":true,"ENABLE_API_KEYS_ENDPOINT_RESTRICTIONS":false,"API_KEYS_ALLOWED_ENDPOINTS":"","DEFAULT_USER_ROLE":"pending","DEFAULT_GROUP_ID":"","JWT_EXPIRES_IN":"4w","ENABLE_COMMUNITY_SHARING":true,"ENABLE_MESSAGE_RATING":true,"ENABLE_FOLDERS":true,"FOLDER_MAX_FILE_COUNT":"","ENABLE_AUTOMATIONS":false,"ENABLE_CHANNELS":false,"ENABLE_CALENDAR":false,"ENABLE_MEMORIES":true,"ENABLE_NOTES":true,"ENABLE_USER_WEBHOOKS":false,"ENABLE_USER_STATUS":true,"PENDING_USER_OVERLAY_TITLE":"","PENDING_USER_OVERLAY_CONTENT":"","RESPONSE_WATERMARK":""}'
+
+if ! CURRENT_ADMIN_CONFIG=$(curl -s --fail-with-body "$API_URL/api/v1/auths/admin/config" \
+  -H "authorization: Bearer $ADMIN_BEARER_TOKEN"); then
+  echo "ERROR: Could not fetch current admin config via API"
+  exit 1
+fi
+ADMIN_CONFIG_PAYLOAD=$(jq -c --argjson overrides "$ADMIN_CONFIG_OVERRIDES" '. + $overrides' <<<"$CURRENT_ADMIN_CONFIG")
+
+echo "Enabling API keys via admin config..."
+if ADMIN_CONFIG_RESPONSE=$(curl -s --fail-with-body "$API_URL/api/v1/auths/admin/config" \
+  -X 'POST' \
+  -H 'Content-Type: application/json' \
+  -H "authorization: Bearer $ADMIN_BEARER_TOKEN" \
+  --data-raw "$ADMIN_CONFIG_PAYLOAD" 2>&1); then
+  echo "Admin config updated via API"
+else
+  echo "ERROR: Could not update admin config via API: $ADMIN_CONFIG_RESPONSE"
+  exit 1
+fi
+
+echo "Verifying API key feature is enabled..."
+ENABLE_API_KEYS_CHECK=$(curl -s --fail-with-body "$API_URL/api/v1/auths/admin/config" \
+  -H "authorization: Bearer $ADMIN_BEARER_TOKEN" 2>/dev/null | jq -r '.ENABLE_API_KEYS // false' 2>/dev/null)
+
+if [ "$ENABLE_API_KEYS_CHECK" = "true" ]; then
+  echo "  OK: ENABLE_API_KEYS is true"
+else
+  echo "ERROR: ENABLE_API_KEYS is not true"
+  exit 1
+fi
+
+OPENAI_CONFIG_PAYLOAD='{"ENABLE_OPENAI_API":true,"OPENAI_API_BASE_URLS":["http://mock-llm:8000"],"OPENAI_API_KEYS":["your-secret-api-key"],"OPENAI_API_CONFIGS":{"0":{"enable":true,"tags":[],"prefix_id":"","model_ids":[],"connection_type":"external","auth_type":"bearer"}}}'
+if OPENAI_CONFIG_RESPONSE=$(curl -s --fail-with-body "$API_URL/openai/config/update" \
+  -X 'POST' \
+  -H 'Content-Type: application/json' \
+  -H "authorization: Bearer $ADMIN_BEARER_TOKEN" \
+  --data-raw "$OPENAI_CONFIG_PAYLOAD" 2>&1); then
+  echo "OpenAI config updated via API"
+else
+  echo "ERROR: Could not update OpenAI config via API: $OPENAI_CONFIG_RESPONSE"
+  exit 1
+fi
+
+echo "Verifying OpenAI config via API..."
+OPENAI_CONFIG_CHECK=$(curl -s --fail-with-body "$API_URL/openai/config" \
+  -H "authorization: Bearer $ADMIN_BEARER_TOKEN" 2>/dev/null | jq -r '.OPENAI_API_BASE_URLS[]?' 2>/dev/null | grep -c "mock-llm" || echo "0")
+
+if [ "$OPENAI_CONFIG_CHECK" -gt 0 ]; then
+  echo "  OK: mock-llm endpoint found in OpenAI config"
+else
+  echo "ERROR: mock-llm endpoint not found in OpenAI config"
+  exit 1
+fi
+
+# Delete all files (non-fatal)
+curl -s --fail-with-body "$API_URL/api/v1/files/all" \
+  -X 'DELETE' \
+  -H "authorization: Bearer $ADMIN_BEARER_TOKEN" >/dev/null 2>&1 || echo "Warning: Could not delete files"
+
+# Reset retrieval database (non-fatal)
+curl -s --fail-with-body "$API_URL/api/v1/retrieval/reset/db" \
+  -X 'POST' \
+  -H "authorization: Bearer $ADMIN_BEARER_TOKEN" >/dev/null 2>&1 || echo "Warning: Could not reset retrieval database"
+
+echo "API cleanup completed"
 
 echo "Test preparation completed"
 exit 0

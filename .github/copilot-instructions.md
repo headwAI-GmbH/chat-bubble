@@ -210,8 +210,8 @@ Widget makes requests to these Open WebUI API endpoints:
 3. **Chat Storage** - `POST {apiUrl}/api/v1/chats/{chatId}`
 4. **Feedback** - `POST {apiUrl}/api/v1/evaluations/feedback`
 5. **Chat Tagging** - `POST {apiUrl}/api/v1/chats/{chatId}/tags`
-6. **Tag Generation** - `POST {apiUrl}/api/v1/tasks/tags/completions`
-7. **Title Generation** - `POST {apiUrl}/api/v1/tasks/title/completions`
+6. **Tag Generation** - `POST {apiUrl}/api/v1/system_model/tags/completions`
+7. **Title Generation** - `POST {apiUrl}/api/v1/system_model/title/completions`
 
 All requests authenticate with the Open WebUI API key (`apiKey`) as `Authorization: Bearer` header.
 
