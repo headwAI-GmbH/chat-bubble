@@ -64,6 +64,7 @@ Open WebUI versions the HeadwAI Chat Bubble was tested against. Since chat bubbl
 | Chat Bubble | HeadwAI ONE | Open WebUI |
 | --- | --- | --- |
 | 11.0.0 | – | v0.14.0 |
+| 10.0.1 | – | v0.13.3 |
 | 10.0.0 | – | v0.13.3, v0.13.4, v0.13.5 |
 | 9.0.0 | v0.11.3-1, v0.11.4-2, v0.12.3-1, v0.12.4-2, v0.12.5-1, v0.13.4-1 | v0.12.2, v0.12.3, v0.12.4, v0.13.2, v0.13.3, v0.13.4 |
 | 8.4.0 | v0.9.1-6, v0.11.3-1, v0.11.4-2 | – |
@@ -75,6 +76,10 @@ Open WebUI versions the HeadwAI Chat Bubble was tested against. Since chat bubbl
 | 8.2.0 | v0.7.2 | v0.7.2 |
 | 8.1.0 | v0.7.2 | v0.7.2 |
 <!-- compatibility:end -->
+
+## API
+
+The endpoints the chat bubble calls on your Open WebUI instance, and the order they are called in, are described in [docs/api-description.md](docs/api-description.md).
 
 ## Troubleshooting
 
