@@ -206,7 +206,7 @@ This updates `package.json`, `package-lock.json`, creates commit & git tag.
 Widget makes requests to these Open WebUI API endpoints:
 
 1. **Chat Creation** - `POST {apiUrl}/api/v1/chats/new`
-2. **Chat Completions** - WebSocket `{apiUrl}/api/chat/completions` (streaming)
+2. **Chat Completions** - WebSocket `{apiUrl}/api/v1/chat/completions` (streaming)
 3. **Chat Storage** - `POST {apiUrl}/api/v1/chats/{chatId}`
 4. **Feedback** - `POST {apiUrl}/api/v1/evaluations/feedback`
 5. **Chat Tagging** - `POST {apiUrl}/api/v1/chats/{chatId}/tags`

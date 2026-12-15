@@ -37,7 +37,7 @@ In the examples below, `<assistantId>` is the model ID configured as `assistantI
 | # | Endpoint | Method | Purpose |
 | --- | --- | --- | --- |
 | 1 | `/api/v1/chats/new` | POST | Create a chat |
-| 2 | `/api/chat/completions` | POST | Send messages and receive the answer (streamed) |
+| 2 | `/api/v1/chat/completions` | POST | Send messages and receive the answer (streamed) |
 | 3 | `/api/v1/chats/{chatId}` | POST | Store the conversation |
 | 4 | `/api/v1/evaluations/feedback` | POST | Send message feedback |
 | 5 | `/api/v1/system_model/tags/completions` | POST | Generate tags |
@@ -97,7 +97,7 @@ The response contains the created chat, including its `id`.
 
 ## 2. Chat Completions API
 
-`POST {apiUrl}/api/chat/completions`
+`POST {apiUrl}/api/v1/chat/completions`
 
 Streams the answer as server-sent events.
 

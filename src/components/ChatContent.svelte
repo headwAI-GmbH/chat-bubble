@@ -236,7 +236,7 @@
 
   // Reactive connect configuration that includes the API key
   const connect = {
-    url: `${apiUrl}/api/chat/completions`,
+    url: `${apiUrl}/api/v1/chat/completions`,
     headers: {
       Authorization: `Bearer ${apiKey}`,
     },

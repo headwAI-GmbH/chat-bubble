@@ -57,7 +57,7 @@ All requests are `POST` requests to `apiUrl` with the header `Authorization: Bea
 | Endpoint | Purpose | When |
 | --- | --- | --- |
 | `/api/v1/chats/new` | Create a chat | Before the first message |
-| `/api/chat/completions` | Get the answer | Every message |
+| `/api/v1/chat/completions` | Get the answer | Every message |
 | `/api/v1/system_model/tags/completions` | Generate tags | After every answer |
 | `/api/v1/chats/{chatId}/tags` | Add a tag to the chat | For every generated tag |
 | `/api/v1/system_model/title/completions` | Generate the title | After the first answer |

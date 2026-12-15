@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [11.0.2] - 2026-12-15
+
+### Changed
+
+- Chat completions are requested from `/api/v1/chat/completions` instead of `/api/chat/completions`
+
 ## [11.0.1] - 2026-12-15
 
 ### Added
