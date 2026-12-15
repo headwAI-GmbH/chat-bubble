@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [11.0.1] - 2026-12-15
+
+### Added
+
+- API description in `docs/api-description.md`, linked from the README
+
 ## [11.0.0] - 2026-12-09
 
 ### Changed
