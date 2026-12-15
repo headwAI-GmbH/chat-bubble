@@ -77,6 +77,10 @@ Open WebUI versions the HeadwAI Chat Bubble was tested against. Since chat bubbl
 | 8.1.0 | v0.7.2 | v0.7.2 |
 <!-- compatibility:end -->
 
+## API
+
+The endpoints the chat bubble calls on your Open WebUI instance, and the order they are called in, are described in [docs/api-description.md](docs/api-description.md).
+
 ## Troubleshooting
 
 - **CORS errors:** Ensure your Open WebUI instance allows requests from your domain (`CORS_ALLOW_ORIGIN`).
